@@ -81,6 +81,12 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
   return <div className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>;
 }
 
+/** Saving against the list on-road price; an offer above list is shown as such, never as a negative saving. */
+export function savingText(n: number) {
+  return n > 0 ? `saves ${rupees(n)}` : n === 0 ? "matches list price" : `${rupees(-n)} above list`;
+}
+export const savingTone = (n: number) => (n > 0 ? "text-emerald-700" : "text-amber-700");
+
 export function SourceTag({ source }: { source?: string }) {
   if (!source) return null;
   const label: Record<string, string> = { gemini: "✦ Gemini", groq: "✦ Groq", rules: "rule engine", demo: "✦ Demo AI (simulated)" };
@@ -146,8 +152,8 @@ export function PoolCard({ p }: { p: PoolSummary }) {
         <GroupProgress members={p.member_count} min={p.min_size} target={p.target_size} className="mt-2" />
         <p className="mt-3 min-h-10 text-sm">
           {p.best_saving !== null ? (
-            <span className="font-medium text-emerald-700">
-              Best group offer saves {rupees(p.best_saving)} · {p.quote_count} quote{p.quote_count === 1 ? "" : "s"}
+            <span className={`font-medium ${savingTone(p.best_saving)}`}>
+              Best group offer {savingText(p.best_saving)} · {p.quote_count} quote{p.quote_count === 1 ? "" : "s"}
             </span>
           ) : (
             <span className={g.tone}>{g.label}</span>

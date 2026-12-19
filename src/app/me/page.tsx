@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GroupProgress, IntentBar, IntentBadge, StatusBadge, btnCls, btnGhostCls, lakh, rupees, useApi } from "@/components/ui";
+import { GroupProgress, IntentBar, IntentBadge, StatusBadge, btnCls, btnGhostCls, lakh, savingText, savingTone, useApi } from "@/components/ui";
 import { VehiclePhoto } from "@/components/VehiclePhoto";
 import type { myPools } from "@/lib/service";
 
@@ -59,10 +59,10 @@ export default function MyPools() {
                       <>
                         <p className="text-xs text-slate-500">Best of {m.quotes} offers</p>
                         <p className="text-xl font-bold tabular-nums">{lakh(m.best.true_cost)}</p>
-                        <p className="text-xs text-emerald-700">saves {rupees(m.best.saving)} · {m.best.dealer} · {m.best.waiting_weeks}w delivery</p>
+                        <p className={`text-xs ${savingTone(m.best.saving)}`}>{savingText(m.best.saving)} · {m.best.dealer} · {m.best.waiting_weeks}w delivery</p>
                       </>
                     ) : (
-                      <p className="text-sm text-slate-500">No offers yet. {m.min_size - m.members > 0 ? `${m.min_size - m.members} more buyers needed.` : ""}</p>
+                      <p className="text-sm text-slate-500">No offers yet. {m.min_size - m.members > 0 ? `${m.min_size - m.members} more buyer${m.min_size - m.members === 1 ? "" : "s"} needed.` : ""}</p>
                     )}
                   </div>
                   <div className="flex gap-2">
@@ -86,7 +86,7 @@ export default function MyPools() {
                     <tr key={m.pool_id} className="border-t border-slate-100">
                       <td className="py-2 font-medium">{m.vehicle.brand} {m.vehicle.model} {i === 0 && <span className="ml-1 rounded bg-emerald-100 px-1.5 text-[11px] text-emerald-800">cheapest</span>}</td>
                       <td className="tabular-nums">{lakh(m.best!.true_cost)}</td>
-                      <td className="tabular-nums text-emerald-700">{rupees(m.best!.saving)}</td>
+                      <td className={`tabular-nums ${savingTone(m.best!.saving)}`}>{savingText(m.best!.saving)}</td>
                       <td>{m.best!.waiting_weeks} weeks</td>
                       <td>{m.intents.ready} of {m.members}</td>
                     </tr>

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ContactPanel } from "@/components/ContactPanel";
 import { PoolHeader } from "@/components/PoolHeader";
-import { Card, GroupProgress, INTENTS, type IntentKey, SourceTag, btnCls, btnGhostCls, groupStrength, inputCls, lakh, post, rupees, useApi, useMembership, userKey } from "@/components/ui";
+import { Card, GroupProgress, INTENTS, type IntentKey, SourceTag, btnCls, btnGhostCls, groupStrength, inputCls, lakh, post, rupees, useApi, useMembership, userKey, savingText, savingTone } from "@/components/ui";
 import type { Dealer, PoolDetail, RankedQuote } from "@/lib/service";
 
 const QUESTIONS = ["Which offer should I take?", "Why is one quote more expensive than another?", "What should I push back on?", "Which dealer delivers fastest?"];
@@ -171,7 +171,7 @@ function OfferCard({ q, listOnRoad, myChoice, canChoose, onChoose, onContact, un
         </div>
         <div className="text-right">
           <p className="text-2xl font-bold tabular-nums text-slate-900">{lakh(a.true_cost)}</p>
-          <p className="text-xs font-medium text-emerald-700">saves {rupees(a.saving_vs_list)} vs {lakh(listOnRoad)}</p>
+          <p className={`text-xs font-medium ${savingTone(a.saving_vs_list)}`}>{savingText(a.saving_vs_list)} vs {lakh(listOnRoad)}</p>
         </div>
       </div>
 

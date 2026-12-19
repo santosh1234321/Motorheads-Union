@@ -4,6 +4,8 @@
 
 Motorheads Union is a group-buying platform for new cars and motorcycles in India. Buyers who want the same model in the same city join a **pool**. Authorised dealers compete for the whole group with itemised on-road quotes. Every buyer then compares offers and buys individually, at a price no single buyer could get alone.
 
+![Motorheads Union home page](docs/screenshots/home.png)
+
 > **Status: concept demo.** It runs entirely on your machine with no cloud services and no API keys. All dealers, buyers, chat replies and AI answers in the demo are fictional or simulated. Prices, road tax and insurance figures are indicative estimates.
 
 ---
@@ -35,7 +37,31 @@ Buying a vehicle in India means negotiating alone against a dealer who does this
 | **Buyer ↔ dealer** | Private chat, callback request, test-drive booking, dealer contact card, unread badges |
 | **My pools** | Every pool you're in, side-by-side comparison for buyers deciding between models |
 | **Dealer portal** | Pools for your brands and city, ready buyers / trade-ins / booking days, buyer inbox, quote composer with AI parsing and live padding check |
-| **Demo layer** | Guided demo tour, one-click simulations (buyers joining, dealers answering round 2), auto-replies |
+| **Demo layer** | One-click simulations (buyers joining, dealers answering round 2), dealer and buyer auto-replies |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/pools.png" alt="Browse pools"><br><b>Browse pools</b>: one model, one city, flexible group size</td>
+    <td width="50%"><img src="docs/screenshots/ai-search.png" alt="AI search results"><br><b>AI search</b>: plain English turned into filters and matching pools</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/pool-offers.png" alt="Pool offers tab"><br><b>Offers tab</b>: quotes ranked by true cost, padding flagged</td>
+    <td><img src="docs/screenshots/ai-advisor.png" alt="Deal advisor and counter-offer"><br><b>Deal advisor</b>: questions answered from the offers; round-2 counter-offer draft</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/pool-chat.png" alt="Pool group chat"><br><b>Group chat tab</b>: buyers coordinate, tagged by how close they are to buying</td>
+    <td><img src="docs/screenshots/pool-book.png" alt="Book together"><br><b>Book together tab</b>: serious buyers pick a day to book with one dealer</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dealer-chat.png" alt="Contact a dealer"><br><b>Contact dealer</b>: private chat, callback request, test-drive booking</td>
+    <td><img src="docs/screenshots/my-pools.png" alt="My pools"><br><b>My pools</b>: compare pools when deciding between models</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/dealer-portal.png" alt="Dealer portal"><br><b>Dealer portal</b>: buyer inbox, ready buyers, trade-ins, booking days and quotes</td>
+  </tr>
+</table>
 
 ## Quick start
 
@@ -46,7 +72,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and click **▶ Demo tour** (bottom right).
+Open http://localhost:3000.
 
 The SQLite database is created and seeded automatically on the first request (`data/motorheads.db`).
 
@@ -91,7 +117,8 @@ No cloud provider, no auth service, no payment gateway: all of those are simulat
 motorheads-union/
 ├── docs/
 │   ├── ARCHITECTURE.md      system design, data model, flows, API reference
-│   └── AI.md                every AI component, prompts, guardrails, fallbacks
+│   ├── AI.md                every AI component, prompts, guardrails, fallbacks
+│   └── screenshots/         README images (captured from the production build)
 ├── public/vehicles/         vehicle photos (Wikimedia Commons)
 ├── src/
 │   ├── app/                 pages (App Router) and API route handlers

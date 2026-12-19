@@ -42,7 +42,7 @@ export default function Home() {
   }
 
   const totalBuyers = pools?.reduce((s, p) => s + p.member_count, 0) ?? 0;
-  const totalSaved = pools?.reduce((s, p) => s + (p.best_saving ?? 0) * p.member_count, 0) ?? 0;
+  const totalSaved = pools?.reduce((s, p) => s + Math.max(0, p.best_saving ?? 0) * p.member_count, 0) ?? 0;
   const shown = pools?.filter((p) => p.vehicle.type === tab).slice(0, 6) ?? [];
 
   return (

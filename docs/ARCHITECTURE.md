@@ -46,7 +46,7 @@ flowchart LR
 | Layer | Files | Responsibility |
 |---|---|---|
 | **Pages (client components)** | `src/app/**/page.tsx` | Render UI, call the API with `fetch`, poll for chat updates |
-| **UI components** | `src/components/*` | Reusable pieces: pool header + tabs, group chat, dealer contact panel, progress bars, demo tour |
+| **UI components** | `src/components/*` | Reusable pieces: pool header + tabs, group chat, dealer contact panel, progress bars |
 | **API routes** | `src/app/api/**/route.ts` | Thin HTTP handlers: validate input, check membership, call services |
 | **Domain services** | `src/lib/service.ts` | Queries and aggregates: pool detail, ranked quotes, inbox, forum, bookings, my pools |
 | **Pricing engine** | `src/lib/pricing.ts` | On-road benchmark per city and quote analysis (padding flags, true cost). Pure functions, no AI |
@@ -85,7 +85,6 @@ flowchart LR
 | `PoolHeader` | Vehicle header and the Offers / Group chat / Book together tab bar with counts |
 | `GroupChat` | Pool chat with polling, intent badges, filter, quick starters, intent switcher |
 | `ContactPanel` | Slide-over with dealer contact card and the private buyer ↔ dealer thread (message, callback, test drive) |
-| `DemoTour` | Floating 10-step walkthrough of the demo |
 | `VehiclePhoto` | Photo with credit lookup; placeholder when no free photo exists |
 | `Logo` | Tyre-and-rim SVG logo (also `src/app/icon.svg` favicon) |
 | `ui.tsx` | `useApi` fetch hook, `post`, cards, badges, progress bars, intent helpers, membership hooks |

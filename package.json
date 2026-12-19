@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "reset-db": "node -e \"require('fs').rmSync('data',{recursive:true,force:true});console.log('Demo data reset. It reseeds on next request.')\""
   },
   "dependencies": {

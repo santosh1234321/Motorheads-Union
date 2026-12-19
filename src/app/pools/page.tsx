@@ -47,13 +47,13 @@ export default function PoolsPage() {
           <p className="text-slate-600">Each pool is one model in one city. Dealers start quoting at the minimum size; the bigger the group, the better the deal.</p>
         </div>
         <div className="flex gap-2">
-          <select className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} aria-label="City">
+          <select className={inputCls + " min-w-36"} value={city} onChange={(e) => setCity(e.target.value)} aria-label="City">
             <option value="">All cities</option>
             {meta?.cities.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          <select className={inputCls} value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
+          <select className={inputCls + " min-w-36"} value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
             <option value="">Cars & bikes</option>
             <option value="car">Cars</option>
             <option value="bike">Bikes</option>
