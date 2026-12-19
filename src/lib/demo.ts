@@ -223,3 +223,31 @@ export function simulatedForumReply(poolId: string, authorId: string, body: stri
     newId("f"), poolId, other.id, reply,
   );
 }
+
+// ---------------------------------------------------------------- group chat summary
+
+const TOPICS: [string, RegExp][] = [
+  ["price and round-2 offers", /price|offer|round|quote|discount|₹|lakh|\bL\b/i],
+  ["insurance", /insurance|insurer/i],
+  ["delivery and waiting time", /deliver|waiting|stock|week/i],
+  ["a group booking day", /book|saturday|sunday|day|walk in/i],
+  ["trade-ins / exchange", /exchange|trade|old (car|bike)/i],
+  ["loans and EMI", /loan|emi|finance/i],
+  ["colours and variants", /colou?r|variant|white|black|red/i],
+];
+
+/** Offline stand-in for the LLM summary: counts, keyword topics and the latest unanswered questions. */
+export function chatSummaryRules(p: PoolDetail, posts: { body: string; intent: string | null }[]) {
+  const said = posts.map((x) => x.body).join("\n");
+  const topics = TOPICS.filter(([, re]) => re.test(said)).map(([t]) => t);
+  const best = p.quotes[0];
+  const summary = posts.length
+    ? `${posts.length} messages so far. ${p.intents.ready} of ${p.members.length} buyers say they're ready to book and ${p.intents.serious} are serious.${topics.length ? ` Most talk is about ${topics.slice(0, 3).join(", ")}.` : ""}`
+    : "No one has posted yet. Say hello and where you stand.";
+  const decisions: string[] = [];
+  if (best) decisions.push(`Current best offer: ${lakh(best.analysis.true_cost)} true cost from ${best.dealer.name}.`);
+  if (p.bookings[0]) decisions.push(`${p.bookings[0].going.length} buyers plan to book together on ${new Date(p.bookings[0].day).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}.`);
+  if (/wait|round.?2|round 2/i.test(said)) decisions.push("Several buyers want to see round-2 prices before committing.");
+  const open_questions = posts.flatMap((x) => x.body.match(/[^.!?]*\?/g) ?? []).map((q) => q.trim()).filter(Boolean).slice(-3);
+  return { summary, decisions, open_questions };
+}

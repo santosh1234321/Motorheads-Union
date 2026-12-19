@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { CATEGORIES, type Category, type Freebie, type LineItem } from "./pricing";
 
-// Every AI feature has two paths:
-//   1. An LLM on a free tier (Google Gemini or Groq) for messy real-world input
-//   2. A deterministic rule-based fallback, so the demo runs fully offline
+// The AI features are core to Motorheads Union and run on an LLM (Google Gemini or Groq, free tiers).
+// Each one also has a deterministic fallback, used when the LLM call fails, times out or returns
+// invalid output, and as an offline demo mode when no key is configured (local previews only).
 // The response always says which path produced it.
 //
 // Configure ONE of these in .env.local (see .env.example):
@@ -11,7 +11,7 @@ import { CATEGORIES, type Category, type Freebie, type LineItem } from "./pricin
 //   GROQ_API_KEY    - free key from https://console.groq.com/keys
 // Optional: MHU_AI=gemini|groq|rules, MHU_GEMINI_MODEL, MHU_GROQ_MODEL
 
-// "demo" = no key configured: the built-in engine answers, presented as the demo assistant.
+// "demo" = offline demo mode: no key configured (or the LLM failed), so the built-in engine answers.
 export type AiSource = "gemini" | "groq" | "rules" | "demo";
 
 export function aiProvider(): AiSource {
@@ -94,8 +94,13 @@ async function withFallback<T>(label: string, viaLlm: () => Promise<T>, viaRules
       return { ...viaRules(), source: "demo", ai_error: (e as Error).message };
     }
   }
+  if (provider === "demo" && !warned) {
+    warned = true;
+    console.warn("[ai] No GEMINI_API_KEY or GROQ_API_KEY set: AI features are running in offline demo mode (simulated answers). Add a key to .env.local for the real AI.");
+  }
   return { ...viaRules(), source: provider };
 }
+let warned = false;
 
 // ---------------------------------------------------------------- quote parser
 
@@ -255,5 +260,28 @@ export function draftCounterOffer(context: string, rulesDraft: () => string) {
       ),
     }),
     () => ({ draft: rulesDraft() }),
+  );
+}
+
+// ---------------------------------------------------------------- group chat summary
+
+const ChatSummarySchema = z.object({
+  summary: z.string().describe("2-3 sentences: where the group stands and the mood"),
+  decisions: z.array(z.string()).describe("Things the group has agreed on or that several buyers back. Max 4."),
+  open_questions: z.array(z.string()).describe("Unanswered questions worth raising with a dealer or the group. Max 4."),
+});
+export type ChatSummary = z.infer<typeof ChatSummarySchema>;
+
+/** transcript uses aliases ("Buyer A (ready to book)"), never real names. */
+export function summarizeChat(transcript: string, facts: string, rulesSummary: () => ChatSummary) {
+  return withFallback(
+    "summary",
+    () =>
+      llmJson(
+        ChatSummarySchema,
+        "You summarise a group chat of people in India who are pooling together to buy the same vehicle from a dealer. Help a buyer who has just arrived catch up. Use only what the chat and pool facts say; never invent prices, dealers or agreements. Refer to people only by the aliases given. Keep each list item under 20 words.",
+        `POOL FACTS:\n${facts}\n\nCHAT (oldest first):\n${transcript}`,
+      ),
+    rulesSummary,
   );
 }

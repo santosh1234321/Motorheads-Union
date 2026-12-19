@@ -2,11 +2,11 @@
 
 **Don't negotiate alone. Bring your crew of buyers.**
 
-Motorheads Union is a group-buying platform for new cars and motorcycles in India. Buyers who want the same model in the same city join a **pool**. Authorised dealers compete for the whole group with itemised on-road quotes. Every buyer then compares offers and buys individually, at a price no single buyer could get alone.
+Motorheads Union is an **AI-powered group-buying platform** for new cars and motorcycles in India. Buyers who want the same model in the same city join a **pool**. Authorised dealers compete for the whole group with itemised on-road quotes. AI reads every quote, explains the offers, drafts the group's counter-offer and keeps the group chat easy to follow. Every buyer then compares offers and buys individually, at a price no single buyer could get alone.
 
 ![Motorheads Union home page](docs/screenshots/home.png)
 
-> **Status: concept demo.** It runs entirely on your machine with no cloud services and no API keys. All dealers, buyers, chat replies and AI answers in the demo are fictional or simulated. Prices, road tax and insurance figures are indicative estimates.
+> **Status: concept build.** Runs locally; the only external service is a free-tier LLM (Google Gemini or Groq). All dealers and buyers are fictional seed data. Prices, road tax and insurance figures are indicative estimates.
 
 ---
 
@@ -16,28 +16,42 @@ Buying a vehicle in India means negotiating alone against a dealer who does this
 
 ## How it works
 
-1. **Find or start a pool.** Search in plain English ("Royal Enfield under 2.5 lakh in Bangalore"). The app turns your wish into filters and shows matching pools.
+1. **Find or start a pool.** Search in plain English ("Royal Enfield under 2.5 lakh in Bangalore"). An LLM turns your wish into filters and the app shows matching pools.
 2. **The pool grows.** Each pool has a *preferred* size (e.g. 20). Dealers can start quoting at half that, and there's no upper limit: more buyers mean more bargaining power.
-3. **Dealers compete.** Authorised dealers for that brand and city send itemised quotes. The app parses them, finds padding and ranks them by **true cost**: what you pay, minus claimable TCS and the value of freebies.
-4. **Buyers coordinate.** A group chat per pool, buyer intent tags (*exploring / serious / ready to book*), and a **Book together** day, when serious buyers walk in together.
+3. **Dealers compete.** Authorised dealers for that brand and city paste their quotes as they'd send them on WhatsApp. An LLM extracts the line items; the pricing engine finds padding and ranks offers by **true cost**: what you pay, minus claimable TCS and the value of freebies.
+4. **Buyers coordinate.** An AI deal advisor answers questions about the offers and drafts a round-2 counter-offer. A group chat per pool (with an AI catch-up summary), buyer intent tags (*exploring / serious / ready to book*), and a **Book together** day, when serious buyers walk in together.
 5. **Each buyer decides.** Pick an offer, get a **deal certificate** with a locked price to show at the showroom, or walk away. No one is forced to buy.
 
 **Business model:** free for buyers. Dealers pay a fee per completed sale. This isn't implemented in the demo.
+
+## AI features
+
+AI is the core of the product: it handles the messy, human parts (free-text wishes, unstructured dealer quotes, questions, negotiation, long chats), while deterministic code does all the money maths.
+
+| # | Feature | What the AI does | Where |
+|---|---|---|---|
+| 1 | **Natural-language search** | Turns "automatic SUV for a family of 5 in Mumbai, budget 18L" into structured filters (type, budget, city, body, fuel, transmission, brands) | Home page |
+| 2 | **Quote parser** | Reads a dealer's pasted WhatsApp/PDF quote and extracts typed line items, freebies and waiting time, validated against a schema | Dealer portal |
+| 3 | **Deal advisor** | Answers buyers' questions using only the pool's offers ("what should I push back on?", "which dealer delivers fastest?") | Offers tab |
+| 4 | **Counter-offer writer** | Drafts the group's round-2 message asking dealers to beat the best offer; a human edits it before it goes out | Offers tab |
+| 5 | **Chat catch-up** | Summarises the pool's group chat into where things stand, what's agreed and what's still open | Group chat tab |
+
+Built on **Google Gemini** (`gemini-flash-latest`) or **Groq** (`openai/gpt-oss-120b`), free tiers, with JSON-Schema structured output, Zod validation, grounding in the pool's own data, aliases instead of buyer names, and a source tag on every answer. Full details: **[docs/AI.md](docs/AI.md)**.
 
 ## Features
 
 | Area | What's there |
 |---|---|
-| **Discovery** | Natural-language search (AI), browse by city / car or bike, trending pools, start a pool |
+| **Discovery** | AI natural-language search, browse by city / car or bike, trending pools, start a pool |
 | **Pools** | Flexible size (minimum / preferred / unlimited), group strength meter, commitment score, refundable token (simulated) |
 | **Offers tab** | Ranked dealer quotes, padding flags, best-case price, line items, offer validity (7 days), "I'd buy at this price", deal certificate |
 | **AI deal advisor** | Ask questions about the offers. Draft a round-2 counter-offer to dealers |
-| **Group chat tab** | Buyer-to-buyer chat, intent badges, "serious & ready only" filter, "also in another pool" badges, who's here panel |
+| **Group chat tab** | Buyer-to-buyer chat, AI catch-up summary, intent badges, "serious & ready only" filter, "also in another pool" badges, who's here panel |
 | **Book together tab** | Propose a booking day with a dealer, RSVP, leverage hints |
 | **Buyer ↔ dealer** | Private chat, callback request, test-drive booking, dealer contact card, unread badges |
 | **My pools** | Every pool you're in, side-by-side comparison for buyers deciding between models |
 | **Dealer portal** | Pools for your brands and city, ready buyers / trade-ins / booking days, buyer inbox, quote composer with AI parsing and live padding check |
-| **Demo layer** | One-click simulations (buyers joining, dealers answering round 2), dealer and buyer auto-replies |
+| **Demo layer** (local only) | One-click simulations (buyers joining, dealers answering round 2), dealer and buyer auto-replies, so one person can try the flow alone |
 
 ## Screenshots
 
@@ -51,7 +65,7 @@ Buying a vehicle in India means negotiating alone against a dealer who does this
     <td><img src="docs/screenshots/ai-advisor.png" alt="Deal advisor and counter-offer"><br><b>Deal advisor</b>: questions answered from the offers; round-2 counter-offer draft</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/pool-chat.png" alt="Pool group chat"><br><b>Group chat tab</b>: buyers coordinate, tagged by how close they are to buying</td>
+    <td><img src="docs/screenshots/pool-chat.png" alt="Pool group chat"><br><b>Group chat tab</b>: buyers coordinate by intent, with an AI catch-up summary</td>
     <td><img src="docs/screenshots/pool-book.png" alt="Book together"><br><b>Book together tab</b>: serious buyers pick a day to book with one dealer</td>
   </tr>
   <tr>
@@ -65,14 +79,29 @@ Buying a vehicle in India means negotiating alone against a dealer who does this
 
 ## Quick start
 
-Requirements: **Node.js 22.13+** (Node 24 recommended; the app uses the built-in `node:sqlite` module). Nothing else to install: no database server, no Docker, no API keys.
+Requirements: **Node.js 22.13+** (Node 24 recommended; the app uses the built-in `node:sqlite` module) and **one free LLM key**. No database server, no Docker.
+
+**1. Install**
 
 ```bash
 npm install
+```
+
+**2. Add an AI key.** Copy `.env.example` to `.env.local` and fill in **one** of these (both are free, no card needed):
+
+```bash
+GEMINI_API_KEY=...   # https://aistudio.google.com/apikey  (recommended)
+# or
+GROQ_API_KEY=...     # https://console.groq.com/keys
+```
+
+**3. Run**
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Each AI answer is tagged with the model that produced it ("✦ Gemini" or "✦ Groq").
 
 The SQLite database is created and seeded automatically on the first request (`data/motorheads.db`).
 
@@ -84,17 +113,9 @@ The SQLite database is created and seeded automatically on the first request (`d
 | `npm run typecheck` | TypeScript, no emit |
 | `npm run reset-db` | Delete the demo database; it reseeds on the next request. Stop the dev server first on Windows. |
 
-### Optional: real AI instead of the simulated engine
+### Offline demo mode (no key)
 
-Copy `.env.example` to `.env.local` and add **one** free key, then restart:
-
-```bash
-GEMINI_API_KEY=...   # free at https://aistudio.google.com/apikey  (recommended)
-# or
-GROQ_API_KEY=...     # free at https://console.groq.com/keys
-```
-
-Without a key, every AI feature still works through the built-in rule engine. See **[docs/AI.md](docs/AI.md)** for exactly what is AI and what isn't.
+For a quick local preview you can skip step 2. The app then runs in **offline demo mode**: each AI feature is answered by a built-in rule engine and tagged "✦ Demo AI (simulated)", and the server logs a notice at the first AI request. That's for trying the UI only; the product is built around the real LLM features. The same rule engine also catches LLM failures (timeouts, rate limits, invalid output), so the app never breaks mid-flow. See **[docs/AI.md](docs/AI.md)**.
 
 ## Tech stack
 
@@ -105,11 +126,11 @@ Without a key, every AI feature still works through the built-in rule engine. Se
 | Language | **TypeScript 5** | One type system from DB rows to UI |
 | Database | **SQLite** via Node's built-in `node:sqlite` | Zero-install, single file, perfect for a local demo |
 | Validation | **Zod 4** | Validates LLM output and generates JSON Schema for prompts |
-| AI (optional) | **Google Gemini API** or **Groq API**, free tiers, plain `fetch` | No SDK lock-in; see [docs/AI.md](docs/AI.md) |
+| AI | **Google Gemini API** or **Groq API**, free tiers, plain `fetch` | Five LLM features; no SDK lock-in; see [docs/AI.md](docs/AI.md) |
 | Images | Wikimedia Commons (free licences) | Real vehicle photos with attribution at `/credits` |
 | Tooling | ESLint 10 (`eslint-config-next`) | Lint |
 
-No cloud provider, no auth service, no payment gateway: all of those are simulated for the demo.
+No cloud hosting, auth service or payment gateway yet: those are simulated in this build.
 
 ## Project structure
 
@@ -133,24 +154,25 @@ motorheads-union/
 │       ├── db.ts            SQLite connection + schema
 │       ├── seed.ts          demo cities, vehicles, dealers, pools, quotes, chats
 │       ├── pricing.ts       on-road benchmark + quote analysis (deterministic)
-│       ├── ai.ts            LLM providers, structured output, rule-engine fallbacks
-│       ├── demo.ts          simulations: advisor answers, auto-replies, round 2, joins
+│       ├── ai.ts            AI layer: Gemini/Groq, prompts, structured output, fallbacks
+│       ├── demo.ts          offline fallbacks and local simulations (auto-replies, round 2, joins)
 │       └── service.ts       domain queries used by the API routes
-└── .env.example             optional AI keys
+└── .env.example             AI keys (Gemini or Groq)
 ```
 
 ## Documentation
 
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: system architecture, components, data model, request flows, API reference
-- **[docs/AI.md](docs/AI.md)**: AI components in detail: models, prompts, structured outputs, grounding, fallbacks, and what is simulated
+- **[docs/AI.md](docs/AI.md)**: the five AI features in detail: models, prompts, structured outputs, grounding, privacy, fallbacks
 
 ## Roadmap ideas
 
+- AI: quote OCR from photos/PDFs, an evaluation set for the quote parser, RAG over RTO/TCS/insurance rules, fair-price prediction
 - Real auth, payments (token escrow) and dealer onboarding/verification
 - "What others paid" price distribution per model and city
 - Buyer reviews of dealers after delivery
 - Notifications (pool unlocked, new offer, chat mention) via email / WhatsApp
-- Postgres + a hosted deployment once it leaves demo mode
+- Postgres + a hosted deployment
 
 ## Credits and disclaimer
 

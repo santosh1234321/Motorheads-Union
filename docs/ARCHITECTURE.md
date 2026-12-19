@@ -1,6 +1,6 @@
 # Architecture
 
-Motorheads Union is a single **Next.js** application: React pages and JSON API routes in one process, backed by a local **SQLite** file. An optional external LLM (Gemini or Groq) is the only network dependency, and the app works fully without it.
+Motorheads Union is a single **Next.js** application: React pages and JSON API routes in one process, backed by a local **SQLite** file. A free-tier LLM (Google Gemini or Groq) powers the five AI features and is the only network dependency. A rule-based fallback keeps every feature working if the LLM fails, and doubles as an offline demo mode when no key is set.
 
 ## System overview
 
@@ -17,13 +17,13 @@ flowchart LR
     SVC[Domain services<br/>service.ts]
     PRC[Pricing engine<br/>pricing.ts · deterministic]
     AI[AI layer<br/>ai.ts]
-    RULES[Rule engine<br/>fallback parsers]
+    RULES[Rule engine<br/>fallback + offline demo]
     DEMO[Demo simulator<br/>demo.ts]
     DB[(SQLite<br/>data/motorheads.db<br/>node:sqlite)]
     SEED[Seeder<br/>seed.ts]
   end
 
-  subgraph External["Optional, free tier"]
+  subgraph External["LLM providers (free tier, one required)"]
     GEM[Google Gemini API]
     GRQ[Groq API]
   end
@@ -36,7 +36,7 @@ flowchart LR
   API --> AI
   AI -- key set --> GEM
   AI -- key set --> GRQ
-  AI -- no key / error --> RULES
+  AI -- LLM error / no key --> RULES
   API --> DEMO --> DB
   SEED -- first request --> DB
 ```
@@ -50,14 +50,14 @@ flowchart LR
 | **API routes** | `src/app/api/**/route.ts` | Thin HTTP handlers: validate input, check membership, call services |
 | **Domain services** | `src/lib/service.ts` | Queries and aggregates: pool detail, ranked quotes, inbox, forum, bookings, my pools |
 | **Pricing engine** | `src/lib/pricing.ts` | On-road benchmark per city and quote analysis (padding flags, true cost). Pure functions, no AI |
-| **AI layer** | `src/lib/ai.ts` | LLM calls, structured output, rule-engine fallback. See [AI.md](AI.md) |
-| **Demo simulator** | `src/lib/demo.ts` | Simulated other buyers and dealers, so the concept can be shown alone |
+| **AI layer** | `src/lib/ai.ts` | The five AI features: Gemini/Groq calls, prompts, structured output, validation, fallback. See [AI.md](AI.md) |
+| **Fallbacks and simulator** | `src/lib/demo.ts` | Rule-based answers for the advisor and chat summary, plus local simulations of other buyers and dealers |
 | **Persistence** | `src/lib/db.ts`, `src/lib/seed.ts` | Schema, connection singleton, demo data seeding |
 
 ### Key design decisions
 
 - **One deployable, no infrastructure.** Next.js serves both UI and API; SQLite is a file; `node:sqlite` is built into Node, so `npm install && npm run dev` is the whole setup.
-- **AI is optional and always has a fallback.** Every AI feature has a deterministic path, and each response carries a `source` (`gemini`, `groq`, `rules` or `demo`) that the UI shows.
+- **AI-first, with a safety net.** The AI features are the product: search, quote parsing, the deal advisor, counter-offers and chat summaries all run on an LLM. Each also has a deterministic path for when the LLM fails (or no key is set in a local preview), and every response carries a `source` (`gemini`, `groq`, `rules` or `demo`) that the UI shows.
 - **Money maths is never done by the LLM.** The model only *extracts* (quote text → line items) and *explains*. Benchmarks, true cost, padding and ranking come from `pricing.ts`.
 - **Identity is simulated.** A random per-browser key in `localStorage` stands in for a login and links one person across several pools.
 - **Polling instead of websockets.** Chats poll every 3-5 s. Simple and good enough locally. A real deployment would use SSE or websockets.
@@ -137,11 +137,11 @@ sequenceDiagram
   participant LLM as Gemini / Groq
   U->>API: "Royal Enfield under 2.5 lakh in Bangalore"
   API->>AI: query + known city ids
-  alt API key configured
+  alt LLM (normal path)
     AI->>LLM: system prompt + JSON Schema (from Zod)
     LLM-->>AI: JSON
     AI->>AI: Zod validates (fallback to rules on failure)
-  else no key
+  else offline demo mode (no key)
     AI->>AI: regex rule engine
   end
   AI-->>API: {type, max_budget, city, body, fuel, ...}
@@ -185,6 +185,7 @@ All endpoints return JSON. Membership is checked server-side for anything a memb
 | POST | `/api/pools/[id]/intent` | Change buyer intent |
 | POST | `/api/pools/[id]/ask` | Deal advisor Q&A (AI) |
 | POST | `/api/pools/[id]/counter` | Draft a round-2 counter-offer (AI) |
+| POST | `/api/pools/[id]/summary` | Catch-up summary of the group chat (AI) |
 | GET / POST | `/api/pools/[id]/forum` | Read / post in the group chat |
 | POST | `/api/pools/[id]/booking` | Propose a booking day, RSVP, or leave |
 | POST | `/api/pools/[id]/simulate` | Demo: simulate buyers joining or dealers answering round 2 |
@@ -205,4 +206,5 @@ All endpoints return JSON. Membership is checked server-side for anything a memb
 | Polling | Server-sent events or websockets |
 | Simulated token | Payment gateway with refundable escrow |
 | Simulated replies | Real dealers. Keep the simulator for tests |
+| Offline demo mode | Always run with an LLM key; keep the rule engine only as the failure fallback |
 | Single process | Same Next.js app on any Node host; the LLM call is the only external dependency |
